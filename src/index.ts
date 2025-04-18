@@ -16,8 +16,15 @@ const PORT = process.env.PORT || 8080;
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(express.json());
-app.use(cors({ origin: "*" }));
+app.use(cors({
+  origin: 'http://localhost:5173',
+  credentials: true
+}));
 app.use(helmet());
+// app.use((req, res, next) => {
+//   console.log(`[${req.method}] ${req.originalUrl}`);
+//   next();
+// });
 
 // setupSwagger(app);
 

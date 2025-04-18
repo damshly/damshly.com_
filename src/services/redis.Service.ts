@@ -10,6 +10,7 @@ const redis = new Redis({
     port: Number(process.env.REDIS_PORT) || 6379
 });
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const saveTempUser = async (token: string, userData: any, expiry = 600) => {
     await redis.setex(`verify:${token}`, expiry, JSON.stringify(userData));
 };

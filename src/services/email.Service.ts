@@ -25,6 +25,7 @@ export const sendMail = async (to: string, subject: string, htmlContent: string)
 
         console.log("Email sent successfully:", result.body);
         return { success: true, message: "Email sent successfully!" };
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
         console.error("Error sending email:", error.response?.body || error);
         return { success: false, message: "Failed to send email." };
@@ -63,6 +64,7 @@ export const sendVerificationEmail = async (to: string, token: string) => {
 
         console.log("Verification email sent:", result.body);
         return { success: true, message: "Email sent successfully!" };
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
         console.error("Error sending email:", error.response?.body || error);
         return { success: false, message: "Failed to send email." };
