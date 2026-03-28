@@ -35,7 +35,7 @@ export const verifyEmail = async (req: Request, res: Response) => {
             email: string;
             password: string;
         };
-
+        // console.log(" ~ auth.controller.ts ~ : ", decoded);
         const userData = await getTempUser(token);
         if (!userData) {
             res.status(400).json({ error: "Invalid or expired token." });
