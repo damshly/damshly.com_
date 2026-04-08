@@ -1,5 +1,7 @@
 import { Pool } from "pg";
 import dotenv from "dotenv";
+import { readFileSync, readdirSync } from "fs";
+import { join } from "path";
 
 dotenv.config();
 
@@ -11,12 +13,28 @@ const pool = new Pool({
   port: Number(process.env.DB_PORT) || 5432,
 });
 
-pool.on("connect", () => {
-  console.log("✅ Connected to PostgreSQL");
-});
+export const initDatabase = async () => {
+  const sqlFiles = ["users.sql", "posts.sql" , "follow.sql"]; // رتبهم حسب الأولوية
+  const client = await pool.connect();
 
-pool.on("error", (err) => {
-  console.error("❌ PostgreSQL Connection Error:", err);
-});
+  try {
+    await client.query("BEGIN"); // ابدأ العملية
+    console.log("⏳ Database synchronization started...");
+
+    for (const file of sqlFiles) {
+      const sql = readFileSync(join(__dirname, "../../sql", file), "utf-8");
+      await client.query(sql);
+    }
+
+    await client.query("COMMIT"); // ثبت التغييرات
+    console.log("✅ Database is ready.");
+  } catch (error) {
+    await client.query("ROLLBACK"); // تراجع عن كل شيء في حال الخطأ
+    console.error("❌ Database init failed:", error);
+    process.exit(1); 
+  } finally {
+    client.release();
+  }
+};;
 
 export default pool;

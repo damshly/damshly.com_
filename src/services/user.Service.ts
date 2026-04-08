@@ -36,7 +36,7 @@ export class UserService {
                     throw { status: 409, message: "This username is already taken." };
                 }
             }
-            throw { status: 500, message: error.message };
+            throw { status: 500, message: "An unexpected error occurred." };
         }
         // Create new user
     }

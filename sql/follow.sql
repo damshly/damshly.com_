@@ -1,4 +1,4 @@
-CREATE TABLE followers (
+CREATE TABLE IF NOT EXISTS followers (
     id BIGSERIAL PRIMARY KEY,
     follower_id BIGINT REFERENCES users(id) ON DELETE CASCADE,
     following_id BIGINT REFERENCES users(id) ON DELETE CASCADE,
@@ -7,6 +7,6 @@ CREATE TABLE followers (
 );
 
 
-CREATE INDEX idx_follower ON followers(follower_id);
-CREATE INDEX idx_following ON followers(following_id);
+CREATE INDEX IF NOT EXISTS idx_follower ON followers(follower_id);
+CREATE INDEX IF NOT EXISTS idx_following ON followers(following_id);
 

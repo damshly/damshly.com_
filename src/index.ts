@@ -7,7 +7,7 @@ import helmet from "helmet";
 import pool from "./config/database"; 
 import routes from "./routes/index.routes";
 import cookieParser from "cookie-parser";
-
+import { initDatabase } from "./config/database";
 dotenv.config();
 
 const app = express();
@@ -30,16 +30,23 @@ app.use(helmet());
 
 
 app.use("/api", routes);
-
-app.listen(PORT, async () => {
-  console.log(`Server running on port ${PORT}`);
-
-  // test database connection on startup
+const startServer = async () => {
   try {
-    const res = await pool.query("SELECT NOW()");
-    console.log("Database Time:", res.rows[0].now);
-  } catch (error) {
-    console.error("Database connection failed:", error);
-  }
-});
+    // 1. تأكد من إعداد الجداول أولاً
+    await initDatabase();
 
+    // 2. اختبر الاتصال (اختياري لأن initDatabase عملت هيك أصلاً)
+    const res = await pool.query("SELECT NOW()");
+    console.log("✅ Database Connected at:", res.rows[0].now);
+
+    // 3. شغل السيرفر بعد ما تطمئن إن كل شيء جاهز
+    app.listen(PORT, () => {
+      console.log(`🚀 Server running on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error("❌ Failed to start server:", error);
+    process.exit(1);
+  }
+};
+
+startServer();

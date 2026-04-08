@@ -1,4 +1,4 @@
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
     id SERIAL PRIMARY KEY,
     username VARCHAR(50) UNIQUE NOT NULL,
     email VARCHAR(100) UNIQUE NOT NULL,
@@ -20,12 +20,12 @@ CREATE TABLE users (
 );
 
 
-CREATE INDEX idx_users_status ON users (status);
+CREATE INDEX IF NOT EXISTS idx_users_status ON users (status);
 
 
-CREATE INDEX idx_users_created_at ON users (created_at);
+CREATE INDEX IF NOT EXISTS idx_users_created_at ON users (created_at);
 
 
-CREATE INDEX idx_users_updated_at ON users (updated_at);
+CREATE INDEX IF NOT EXISTS idx_users_updated_at ON users (updated_at);
 
 
