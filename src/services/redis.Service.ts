@@ -11,7 +11,7 @@ const redis = new Redis({
 });
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const saveTempUser = async (token: string, userData: any, expiry = 600) => {
+export const saveTempUser = async (token: string, userData: any, expiry: number) => {
     await redis.setex(`verify:${token}`, expiry, JSON.stringify(userData));
 };
 

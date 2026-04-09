@@ -1,4 +1,4 @@
-import { postQuerys} from "../Repository/postModel";
+import { postQuerys} from "../Repository/postRepository";
 
 export class PostsService {
   static async createPost(req : Request, res : Response) {

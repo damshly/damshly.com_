@@ -1,43 +1,31 @@
-import e from "express";
-import { getUser ,UserModel } from "../Repository/user.model";
-
-
-export const getUserData = async (type: "id" | "email" | "username", value: string | number) => {
-    switch (type) {
-        case "id":
-            return await getUser.byId(value as number);
-        case "email":
-            return await getUser.byEmail(value as string);
-        case "username":
-            return await getUser.byUsername(value as string);
-        default:
-            throw new Error("Invalid search type");
-    }
-};
-
-
+import { UserRepository } from "../Repository/userRepository";
 
 export class UserService {
-    static async registerUser(username: string, email: string, password_hash: string) {
-        
-        try {
-            const createdUser = await UserModel.createUser({
-                username,
-                email,
-                password_hash
-            });
-            return createdUser;
-            
-        } catch (error: any) {
-            if (error.code === "23505") { 
-                if (error.detail.includes("email")) {
-                    throw { status: 409, message: "This email is already registered." };
-                } else if (error.detail.includes("username")) {
-                    throw { status: 409, message: "This username is already taken." };
-                }
-            }
-            throw { status: 500, message: "An unexpected error occurred." };
-        }
-        // Create new user
+    private UserRepo : UserRepository 
+
+    constructor(userRepo : UserRepository) {
+        this.UserRepo = userRepo;
     }
+
+    
+    async GetUserData (type: "id" | "email" | "username", value: string | string[] | number) {
+        switch (type) {
+            case "id":
+                return await this.UserRepo.findById(value as number);
+            case "email":
+                return await this.UserRepo.findByEmail(value as string);
+            case "username":
+                return await this.UserRepo.findByUsername(value as string);
+            default:
+                throw new Error("Invalid search type");
+        }
+    }
+
+    
+    updateUser(id: number, data: any) {
+        return this.UserRepo.Update(data, id);
+    }
+
 }
+
+
