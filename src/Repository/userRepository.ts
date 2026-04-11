@@ -1,8 +1,8 @@
 import {Pool} from "pg";
 import bcrypt from "bcryptjs";
 import { User } from "../types/User";
-
-export class UserRepository {
+import { IUserRepository } from "../interfaces/IUserRepository";
+export class UserRepository implements IUserRepository {
     
 
         private db : Pool;
@@ -48,52 +48,31 @@ export class UserRepository {
         return rows[0]; 
     }
 
-    async Update(columns: Partial<User>, id: number)  {
-    
-    const allowedKeys = new Set([
-        "username",
-        "first_name",
-        "last_name",
-        "date_of_birth",
-        "bio",
-        "profile_picture",
-        "location"
-    ]);
-
+async Update(data: Partial<User>, id: number): Promise<User> {
     const keys: string[] = [];
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const values: any[] = [];
 
-   
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    Object.entries(columns).forEach(([key, value], index) => {
-        if (allowedKeys.has(key)) {
+    Object.entries(data).forEach(([key, value]) => {
+        if (value !== undefined) { 
             keys.push(`${key} = $${keys.length + 1}`);
             values.push(value);
         }
     });
 
-    
     if (keys.length === 0) {
-        throw new Error("error in sent data");
+        throw new Error("No data provided for update");
     }
-    
-   
+
+    values.push(id);
     const query = `
         UPDATE users 
         SET ${keys.join(", ")}
-        WHERE id = $${values.length + 1} 
-        RETURNING *;
+        WHERE id = $${values.length} 
+        RETURNING id, username, email, first_name, last_name, bio, location;
     `;
-    
-    
-    await this.db.query<User>(query, [...values, id]);
-    const { rows } = await this.db.query<User>(
-        "SELECT id, username, email, first_name, last_name, date_of_birth, bio, updated_at, status, account_type, is_verified, profile_picture, location FROM users WHERE id = $1",
-        [id]
-    );
-    
-    return rows[0]; 
+
+    const { rows } = await this.db.query<User>(query, values);
+    return rows[0];
 }
 
 }

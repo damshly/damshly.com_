@@ -1,9 +1,10 @@
-import { UserRepository } from "../Repository/userRepository";
+import { IUserRepository } from "../interfaces/IUserRepository";
+import {ModifiableProfileData} from "../types/User"
+import { IUserService } from "../interfaces/IUserService";
+export class UserService implements IUserService {
+    private UserRepo : IUserRepository 
 
-export class UserService {
-    private UserRepo : UserRepository 
-
-    constructor(userRepo : UserRepository) {
+    constructor(userRepo : IUserRepository) {
         this.UserRepo = userRepo;
     }
 
@@ -22,10 +23,10 @@ export class UserService {
     }
 
     
-    updateUser(id: number, data: any) {
-        return this.UserRepo.Update(data, id);
-    }
-
+    async updateUserProfile(id: number, data: ModifiableProfileData) {
+    const updatedUser = await this.UserRepo.Update(data, id);
+    return updatedUser;
+}
 }
 
 

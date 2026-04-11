@@ -1,32 +1,24 @@
 import { Request, Response } from "express";
 import jwt from "jsonwebtoken";
-import { getTempUser, deleteTempUser, saveTempUser} from "../services/redis.Service";
-import { sendVerificationEmail } from "../services/email.Service";
-import { saveRefreshToken, getRefreshToken, deleteRefreshToken } from "../services/redis.Service";
-import { AuthService } from "../services/auth.Service"
-
-
+import { IAuthService } from "../interfaces/IAuthService";
+import { ITokenRepository } from "../interfaces/ITokenRepository";
+import { User } from "../types/User";
 
 export class AuthController {
-    private AuthService : AuthService
-
-    constructor(authService : AuthService) {
+    private AuthService : IAuthService
+    private TokenRepo : ITokenRepository
+    constructor(authService : IAuthService, TokenRepo : ITokenRepository) {
         this.AuthService = authService;
+        this.TokenRepo = TokenRepo;
     }
-    register = async (req: Request, res: Response) => {
+    registerTempUser = async (req: Request, res: Response) => {
         const { username, email, password } = req.body;
-
-        const token = await this.AuthService.MakeToken({ username, email, password },15 *60)
-
-        await saveTempUser(token, { username, email, password }, 15 * 60); 
-         
-        const emailResult = await sendVerificationEmail(email, token);
-        if (!emailResult.success) {
-             res.status(500).json({ error: "Failed to send verification email." });
-        }
-
+        await this.AuthService.createTempUser(username, email, password);
+        
         res.status(200).json({ message: "Verification email sent. Please check your inbox." });
     }
+
+    
 
     verifyEmail = async (req: Request, res: Response) => {
         const { token } = req.query;
@@ -35,26 +27,10 @@ export class AuthController {
             return 
         }
         try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET as string) as {
-            username: string;
-            email: string;
-            password: string;
-        };
-        // console.log(" ~ auth.controller.ts ~ : ", decoded);
-        const userData = await getTempUser(token);
-        if (!userData) {
-            res.status(400).json({ error: "Invalid or expired token." });
-        }
-
-        const user = await this.AuthService.registerUser(decoded.username, decoded.email, decoded.password);
-        await deleteTempUser(token);
-
-        const accessToken = jwt.sign({ id: user.id, role: user.account_type }, process.env.JWT_SECRET as string, { expiresIn: "15m" });
-        const refreshToken = jwt.sign({ id: user.id }, process.env.JWT_SECRET as string, { expiresIn: "7d" });
-
-        const refreshTokenId = await saveRefreshToken(user.id, refreshToken);
-
-        res.cookie("refreshToken", refreshTokenId, {
+            const user = await this.AuthService.registerUser(token);
+            const accessToken = user.accessToken;
+            const refreshTokenId = user.refreshTokenId;
+            res.cookie("refreshToken", refreshTokenId, {
             httpOnly: true,
             secure: true,
             sameSite: "strict",
@@ -76,7 +52,7 @@ export class AuthController {
      refreshToken = async (req: Request, res: Response) => {
         const refreshTokenId = req.cookies.refreshToken; 
         
-        const tokenData = await getRefreshToken(refreshTokenId);
+        const tokenData = await this.TokenRepo.getRefreshToken(refreshTokenId);
         if (!tokenData) {
             res.status(403).json({ message: "Invalid refresh token" });
             return 
@@ -87,10 +63,10 @@ export class AuthController {
         res.status(200).json({ accessToken: newAccessToken });
 }
     
-    Login = async (req: Request, res: Response) => {
+    login = async (req: Request, res: Response) => {
     try {
         const { password, email } = req.body;
-        const { accessToken, refreshTokenId } = await this.AuthService.MakeLoginTokens({ email, password });
+        const { accessToken, refreshTokenId } = await this.AuthService.login({ email, password });
 
         res.cookie("refreshToken", refreshTokenId, {
             httpOnly: true,
@@ -108,19 +84,28 @@ export class AuthController {
     }
 };
 
-    LogOut  = async (req: Request, res: Response) => {
+    logout  = async (req: Request, res: Response) => {
+    try {
+            
     const refreshTokenId = req.cookies.refreshToken;
-
-    if (refreshTokenId) {
-        await deleteRefreshToken(refreshTokenId);
+     
+    const success = await this.AuthService.logout(refreshTokenId);
+    if (!success) {
+                res.status(400).json({ message: "Invalid refresh token" });
+                return;
     }
+        res.clearCookie("refreshToken", {
+            httpOnly: true,
+            secure: true,
+            sameSite: "strict",
+        });
+        res.status(200).json({ message: "Logged out successfully" });
+    }
+    catch (error) {
+        console.error("Error in logout function:", error);
+        res.status(500).json({ message: "Internal Server Error" });
+    }
+    
 
-    res.clearCookie("refreshToken", {
-        httpOnly: true,
-        secure: true,
-        sameSite: "strict",
-    });
-
-    res.status(200).json({ message: "Logged out successfully" });
 };
 }

@@ -1,11 +1,11 @@
 import { Request, Response } from "express";
-import { UserService } from "../services/user.Service";
+import { IUserService } from "../interfaces/IUserService";
 
 
 export class UserController {
-    private UserService : UserService
+    private UserService : IUserService
 
-    constructor(userService : UserService) {
+    constructor(userService : IUserService) {
         this.UserService = userService;
     }
     async getById(req: Request, res: Response) {
@@ -29,7 +29,7 @@ export class UserController {
         req.body.data = { ...req.body.data, profile_picture: fileLocation };
       }
   
-      const account = await this.UserService.updateUser(req.body.data, id);
+      const account = await this.UserService.updateUserProfile(req.body.data, id);
   
       console.log(account, "account");
   

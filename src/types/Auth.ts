@@ -1,14 +1,14 @@
-export type registerForm = {
+export type registerDto = {
     username: string;
     email: string;
     password: string;
 }
 
-export type loginForm = {
+export type loginDto = {
     email: string;
     password: string;
 }
-export type LoginTokens = {
+export type LoginTokenDto = {
     accessToken: string;
     refreshTokenId: string;
 }
