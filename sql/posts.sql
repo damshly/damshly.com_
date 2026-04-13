@@ -1,5 +1,3 @@
-
-
 CREATE TABLE IF NOT EXISTS posts (
     id SERIAL PRIMARY KEY,
     user_id INTEGER NOT NULL,
@@ -48,7 +46,6 @@ CREATE TABLE IF NOT EXISTS media_sections (
 ALTER TABLE sections ALTER COLUMN id SET DEFAULT gen_random_uuid();
 
 ALTER TABLE media_sections ALTER COLUMN id SET DEFAULT gen_random_uuid();
-
 
 CREATE INDEX IF NOT EXISTS idx_media_sections_section_id ON media_sections(section_id);
 
@@ -101,7 +98,7 @@ CREATE TABLE IF NOT EXISTS categories (
 CREATE TABLE IF NOT EXISTS post_categories (
     post_id INTEGER NOT NULL,
     category_id UUID NOT NULL,
-    PRIMARY KEY(post_id, category_id),
+    PRIMARY KEY (post_id, category_id),
     CONSTRAINT fk_post_categories_post FOREIGN KEY(post_id) REFERENCES posts(id),
     CONSTRAINT fk_post_categories_category FOREIGN KEY(category_id) REFERENCES categories(id)
 );
@@ -117,7 +114,7 @@ CREATE TABLE IF NOT EXISTS tags (
 CREATE TABLE IF NOT EXISTS post_tags (
     post_id INTEGER NOT NULL,
     tag_id UUID NOT NULL,
-    PRIMARY KEY(post_id, tag_id),
+    PRIMARY KEY (post_id, tag_id),
     CONSTRAINT fk_post_tags_post FOREIGN KEY(post_id) REFERENCES posts(id),
     CONSTRAINT fk_post_tags_tag FOREIGN KEY(tag_id) REFERENCES tags(id)
 );
