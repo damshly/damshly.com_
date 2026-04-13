@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS text_sections (
     id UUID PRIMARY KEY,
     section_id UUID NOT NULL,
     content TEXT NOT NULL,
-    CONSTRAINT fk_section_text FOREIGN KEY(section_id) REFERENCES sections(id)
+    CONSTRAINT fk_text_section FOREIGN KEY(section_id) REFERENCES sections(id)
 );
 ALTER TABLE text_sections ALTER COLUMN id SET DEFAULT gen_random_uuid();
 
@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS media_sections (
     media_url VARCHAR(255) NOT NULL,
     caption VARCHAR(255),
     media_type VARCHAR(50) NOT NULL,
-    CONSTRAINT fk_section_media FOREIGN KEY(section_id) REFERENCES sections(id)
+    CONSTRAINT fk_media_section FOREIGN KEY(section_id) REFERENCES sections(id)
 );
 
 ALTER TABLE sections ALTER COLUMN id SET DEFAULT gen_random_uuid();
@@ -53,7 +53,7 @@ CREATE TABLE IF NOT EXISTS table_sections (
     id UUID PRIMARY KEY,
     section_id UUID NOT NULL,
     created_at TIMESTAMP DEFAULT NOW(),
-    CONSTRAINT fk_section_table FOREIGN KEY(section_id) REFERENCES sections(id)
+    CONSTRAINT fk_table_section FOREIGN KEY(section_id) REFERENCES sections(id)
 );
 
 CREATE INDEX IF NOT EXISTS idx_table_sections_section_id ON table_sections(section_id);
