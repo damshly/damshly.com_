@@ -14,11 +14,11 @@ export const pool = new Pool({
 });
 
 export const initDatabase = async () => {
-  const sqlFiles = ["users.sql", "posts.sql" , "follow.sql"]; // رتبهم حسب الأولوية
+  const sqlFiles = ["users.sql", "posts.sql" , "follow.sql"]; // Order them by priority
   const client = await pool.connect();
 
   try {
-    await client.query("BEGIN"); // ابدأ العملية
+    await client.query("BEGIN"); // Start the transaction
     console.log("⏳ Database synchronization started...");
 
     for (const file of sqlFiles) {
@@ -26,10 +26,10 @@ export const initDatabase = async () => {
       await client.query(sql);
     }
 
-    await client.query("COMMIT"); // ثبت التغييرات
+    await client.query("COMMIT"); // Commit the changes
     console.log("✅ Database is ready.");
   } catch (error) {
-    await client.query("ROLLBACK"); // تراجع عن كل شيء في حال الخطأ
+    await client.query("ROLLBACK"); // Rollback everything in case of error
     console.error("❌ Database init failed:", error);
     process.exit(1); 
   } finally {
