@@ -32,14 +32,14 @@ app.use(helmet());
 app.use("/api", routes);
 const startServer = async () => {
   try {
-    // 1. تأكد من إعداد الجداول أولاً
+    // 1. Ensure tables are set up first
     await initDatabase();
 
-    // 2. اختبر الاتصال (اختياري لأن initDatabase عملت هيك أصلاً)
+    // 2. Test the connection (optional, as initDatabase already did this)
     const res = await pool.query("SELECT NOW()");
     console.log("✅ Database Connected at:", res.rows[0].now);
 
-    // 3. شغل السيرفر بعد ما تطمئن إن كل شيء جاهز
+    // 3. Start the server once everything is ready
     app.listen(PORT, () => {
       console.log(`🚀 Server running on port ${PORT}`);
     });
