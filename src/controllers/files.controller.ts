@@ -1,24 +1,46 @@
 import { Request, Response } from "express";
-import pool from "../config/database";
-import {Account} from "../Repository/accountModel"
-export const minio = async (req :Request, res :Response) => {
-  try {
-      if (!req.file) {
-          return res.status(400).json({ error: "❌ لم يتم رفع أي ملف" });
-      }
+import { FileService } from "../services/files.Service";
+import { FileRepository } from "../Repository/fileRepository";
+import { File } from "../types/File";
 
-      const userId = req.body.userId; 
-      if (!userId) {
-          return res.status(400).json({ error: "❌ يجب إرسال userId" });
-      }
+export class FilesController {
+    private fileService: FileService;
 
-      const imageUrl = (req.file as any).location; 
+    constructor() {
+        this.fileService = new FileService(new FileRepository());
+    }
 
-      await Account.update({ profile_picture: imageUrl }, userId);
+    async uploadFile(req: Request, res: Response) {
+        try {
+            const file: File = req.file;
+            const uploadedFile = await this.fileService.uploadFile(file);
+            res.status(201).json(uploadedFile);
+        } catch (error) {
+            res.status(500).json({ error: error.message });
+        }
+    }
 
-      res.json({ success: true, message: "✅ profile picture uploaded successfully", imageUrl });
-  } catch (error) {
-      console.error("❌ error during profile picture upload", error);
-      res.status(500).json({ error: "❌ error during profile picture upload" });
-  }
-};
+    async getFile(req: Request, res: Response) {
+        try {
+            const fileId: string = req.params.id;
+            const file = await this.fileService.getFile(fileId);
+            if (!file) {
+                res.status(404).json({ error: "File not found" });
+            } else {
+                res.status(200).json(file);
+            }
+        } catch (error) {
+            res.status(500).json({ error: error.message });
+        }
+    }
+
+    async deleteFile(req: Request, res: Response) {
+        try {
+            const fileId: string = req.params.id;
+            await this.fileService.deleteFile(fileId);
+            res.status(204).send();
+        } catch (error) {
+            res.status(500).json({ error: error.message });
+        }
+    }
+}
