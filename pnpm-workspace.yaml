@@ -1,0 +1,4 @@
+allowBuilds:
+  '@scarf/scarf': true
+  aws-sdk: true
+  protobufjs: true
